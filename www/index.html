@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Habit Tracker</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #f0f4f8;
+    color: #1e293b;
+  }
+  .header {
+    background: #0f766e;
+    color: #fff;
+    padding: 16px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 10px rgba(15, 118, 110, 0.2);
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+  .summary-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-stat {
+    background: #fff;
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .card-stat span {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+  }
+  .card-stat strong {
+    font-size: 20px;
+    color: #0f172a;
+    margin-top: 4px;
+    display: block;
+  }
+  .green { color: #15803d !important; }
+  .orange { color: #d97706 !important; }
+  .red { color: #b91c1c !important; }
+  .teal { color: #0f766e !important; }
+
+  .date-bar, .reminder-bar {
+    background: #fff;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .date-bar label {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .date-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .nav-day {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    color: #1e293b;
+  }
+  input[type="text"], input[type="date"], input[type="time"], textarea {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 16px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+  }
+  input:focus, textarea:focus {
+    border-color: #0f766e;
+  }
+  .reminder-bar {
+    border-left: 5px solid #0f766e;
+  }
+  .reminder-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .reminder-top label {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .reminder-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-rem-toggle {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1.5px solid #cbd5e1;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-rem-toggle.on {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #16a34a;
+  }
+  .btn-ics {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1.5px solid #38bdf8;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .habit-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-left: 6px solid #0f766e;
+  }
+  .habit-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .habit-title-wrap {
+    flex: 1;
+  }
+  .habit-name {
+    font-size: 19px;
+    font-weight: 800;
+    display: block;
+  }
+  .habit-target {
+    font-size: 13px;
+    color: #64748b;
+    display: inline-block;
+    margin-top: 3px;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 12px;
+  }
+  .streak-badge {
+    font-size: 13px;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 700;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  .card-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #475569;
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+  .icon-btn.del {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .att-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .att-btn {
+    padding: 13px 8px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+  }
+  .att-btn.active-done {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+  }
+  .att-btn.active-miss {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+  }
+
+  .habit-stats {
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .habit-stats div {
+    display: flex;
+    justify-content: space-between;
+  }
+  .history-toggle {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #0f766e;
+    background: none;
+    border: none;
+    font-weight: 700;
+    padding: 4px 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .history-box {
+    display: none;
+    margin-top: 8px;
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .dots-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .dot-item {
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #475569;
+  }
+  .dot-done { background: #16a34a; color: #fff; }
+  .dot-miss { background: #dc2626; color: #fff; }
+
+  .box-panel {
+    background: #fff;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .box-panel h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: #0f766e;
+    color: #fff;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .footer-tools {
+    margin-top: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-small {
+    padding: 11px 10px;
+    font-size: 14px;
+    background: #475569;
+    color: #fff;
+    text-align: center;
+  }
+  .btn-wa {
+    background: #15803d;
+    color: #fff;
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+  .modal-box {
+    background: #fff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .modal-box h3 {
+    margin: 0 0 12px;
+  }
+  .modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 Habit Tracker</h1>
+</div>
+
+<div class="summary-box">
+  <div class="card-stat">
+    <span>Aaj ka Score</span>
+    <strong id="todayScore" class="teal">0 / 0 Done</strong>
+  </div>
+  <div class="card-stat">
+    <span>Best Streak</span>
+    <strong id="bestStreak" class="orange">🔥 0 Din</strong>
+  </div>
+</div>
+
+<div class="date-bar">
+  <label for="trackDate">📅 Tarikh:</label>
+  <div class="date-controls">
+    <button class="nav-day" onclick="changeDay(-1)">◀</button>
+    <input type="date" id="trackDate" onchange="render()">
+    <button class="nav-day" onclick="changeDay(1)">▶</button>
+  </div>
+</div>
+
+<div class="reminder-bar">
+  <div class="reminder-top">
+    <label for="remTime">⏰ Daily Reminder:</label>
+    <input type="time" id="remTime" value="21:00" onchange="updateReminderTime()">
+  </div>
+  <div class="reminder-actions">
+    <button id="remToggleBtn" class="btn-rem-toggle" onclick="toggleReminder()">🔕 Reminder OFF Hai</button>
+    <button class="btn-ics" onclick="downloadCalendarReminder()">📅 Add to Calendar (.ics)</button>
+  </div>
+</div>
+
+<div id="habitList"></div>
+
+<div class="box-panel">
+  <h3>📝 Aaj ka Note</h3>
+  <textarea id="dailyNote" rows="2" placeholder="Aaj ki padhai ya kaam ka chhota note likhein..." oninput="saveNote()"></textarea>
+</div>
+
+<div class="box-panel">
+  <h3>➕ Nayi Habit Jodein</h3>
+  <input type="text" id="newHabitName" placeholder="Habit ka naam (jaise: Maths Practice)" style="margin-bottom:8px;">
+  <input type="text" id="newHabitTarget" placeholder="Target / Time (jaise: 2 Ghante ya Subah 5 Baje)">
+  <button class="btn btn-primary" onclick="addHabit()">+ Habit Save Karein</button>
+</div>
+
+<div class="footer-tools">
+  <button class="btn btn-wa" onclick="shareWhatsApp()">📲 WhatsApp Par Report Bhejein</button>
+  <div class="btn-row">
+    <button class="btn btn-small" onclick="exportBackup()">💾 Backup Save Karein</button>
+    <button class="btn btn-small" onclick="document.getElementById('importFile').click()">📂 Backup Wapas Laayein</button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+</div>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <h3>✏️ Habit Edit Karein</h3>
+    <input type="hidden" id="editId">
+    <input type="text" id="editName" placeholder="Habit ka naam" style="margin-bottom:8px;">
+    <input type="text" id="editTarget" placeholder="Target / Time">
+    <div class="modal-btns">
+      <button class="btn" style="background:#e2e8f0;color:#1e293b;" onclick="closeEdit()">Cancel</button>
+      <button class="btn" style="background:#0f766e;color:#fff;" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "hradesh_habit_tracker_v2";
+
+  const EDIT_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+  const TRASH_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`;
+
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    habits: [
+      { id: 1, name: "Maths Foundation Practice", target: "2 Ghante / 50 Qs", logs: {} },
+      { id: 2, name: "English Practice / Series", target: "1 Ghanta", logs: {} },
+      { id: 3, name: "No Short-Form Reels", target: "Poora Din", logs: {} },
+      { id: 4, name: "Workout / Running", target: "30 Min", logs: {} }
+    ],
+    notes: {},
+    reminder: { enabled: false, time: "21:00", lastNotifiedDate: "" }
+  };
+
+  if (!data.reminder) {
+    data.reminder = { enabled: false, time: "21:00", lastNotifiedDate: "" };
+  }
+
+  const dateInput = document.getElementById("trackDate");
+  const todayStr = new Date().toISOString().split("T")[0];
+  dateInput.value = todayStr;
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    render();
+  }
+
+  function changeDay(offset) {
+    const cur = new Date(dateInput.value);
+    cur.setDate(cur.getDate() + offset);
+    dateInput.value = cur.toISOString().split("T")[0];
+    render();
+  }
+
+  function addHabit() {
+    const nameEl = document.getElementById("newHabitName");
+    const targetEl = document.getElementById("newHabitTarget");
+    const name = nameEl.value.trim();
+    const target = targetEl.value.trim();
+    if (!name) {
+      alert("Pehle habit ka naam likhein!");
+      return;
+    }
+    data.habits.push({
+      id: Date.now(),
+      name: name,
+      target: target,
+      logs: {}
+    });
+    nameEl.value = "";
+    targetEl.value = "";
+    save();
+  }
+
+  function setStatus(habitId, status) {
+    const d = dateInput.value;
+    const h = data.habits.find(x => x.id === habitId);
+    if (!h) return;
+    if (h.logs[d] === status) {
+      delete h.logs[d];
+    } else {
+      h.logs[d] = status;
+    }
+    save();
+  }
+
+  function deleteHabit(habitId) {
+    if (!confirm("Kya is habit ko hatana hai?")) return;
+    data.habits = data.habits.filter(x => x.id !== habitId);
+    save();
+  }
+
+  function openEdit(habitId) {
+    const h = data.habits.find(x => x.id === habitId);
+    if (!h) return;
+    document.getElementById("editId").value = h.id;
+    document.getElementById("editName").value = h.name;
+    document.getElementById("editTarget").value = h.target || "";
+    document.getElementById("editModal").style.display = "flex";
+  }
+
+  function closeEdit() {
+    document.getElementById("editModal").style.display = "none";
+  }
+
+  function saveEdit() {
+    const id = parseInt(document.getElementById("editId").value);
+    const name = document.getElementById("editName").value.trim();
+    const target = document.getElementById("editTarget").value.trim();
+    if (!name) {
+      alert("Naam khali nahi chhod sakte!");
+      return;
+    }
+    const h = data.habits.find(x => x.id === id);
+    if (h) {
+      h.name = name;
+      h.target = target;
+      save();
+    }
+    closeEdit();
+  }
+
+  function saveNote() {
+    const d = dateInput.value;
+    data.notes[d] = document.getElementById("dailyNote").value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function toggleHistory(id) {
+    const box = document.getElementById("hist-" + id);
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
+  function updateReminderTime() {
+    data.reminder.time = document.getElementById("remTime").value || "21:00";
+    save();
+  }
+
+  function toggleReminder() {
+    if (!data.reminder.enabled) {
+      if ("Notification" in window) {
+        Notification.requestPermission().then(perm => {
+          data.reminder.enabled = true;
+          save
+  
