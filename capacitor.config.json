@@ -1,0 +1,6 @@
+{
+  "appId": "com.hradesh.habittracker",
+  "appName": "Habit Tracker",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
